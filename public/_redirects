@@ -1,0 +1,3 @@
+# The root has no page of its own yet: send it to the trips page on the server,
+# so no redirect page is left in the browser history.
+/  /trips/  302!

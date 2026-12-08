@@ -1,0 +1,235 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/trips.css';
+import { copy, links, questions, stops, tour, TOUR, HOME, type Lang } from '../data/trips';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = copy[lang];
+const locale = lang === 'he' ? 'he-IL' : 'en-US';
+const fmt = (n: number) => n.toLocaleString(locale);
+const otherHref = lang === 'he' ? '/en/trips/' : '/trips/';
+
+// Everything the client script needs, in the page language only.
+const clientData = {
+  locale,
+  home: { lat: HOME.lat, lon: HOME.lon },
+  stops: stops.map((s) => ({
+    id: s.id,
+    lat: s.lat,
+    lon: s.lon,
+    name: s.name[lang],
+    country: s.country[lang],
+    line: s.line[lang],
+    range: s.range,
+    vibes: s.vibes,
+    time: s.time,
+    km: `${fmt(s.km)} ${t.kmFrom}`,
+    photo: s.photo[lang],
+  })),
+  tour: TOUR,
+};
+---
+
+<Base lang={lang} title={t.title} description={t.description}>
+  <a class="skip" href="#route">{t.skip}</a>
+  <canvas id="earth" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="nav__brand" href="#top" aria-label={t.navHome}>
+      <span class="nav__ball" aria-hidden="true"></span>
+      <span lang="en">Rally</span>
+    </a>
+    <nav class="nav__links" aria-label={lang === 'he' ? 'ניווט ראשי' : 'Main'}>
+      <a href={otherHref} lang={lang === 'he' ? 'en' : 'he'} hreflang={lang === 'he' ? 'en' : 'he'}>{t.navLang}</a>
+      <a href="#get">{t.navApp}</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="top">
+      <div class="hero__copy">
+        <h1 class="display hero__title">{t.h1}</h1>
+        <p class="hero__lede">{t.lede}</p>
+        <p class="hero__actions">
+          <a class="btn" href="#match">{t.heroCta}</a>
+          <a class="hero__all" href="#all">{t.index}</a>
+        </p>
+      </div>
+      <p class="hero__cue" aria-hidden="true">
+        <span>{t.heroCue}</span>
+      </p>
+    </section>
+
+    <ol class="route" id="route" aria-label={t.routeLabel}>
+      {
+        tour.map((s, i) => (
+          <li class="stop" id={`stop-${s.id}`} data-stop={s.id}>
+            <div class="stop__view">
+              <p class="stop__leg" aria-hidden="true">
+                <span class="stop__count num" dir="ltr">
+                  {String(i + 1).padStart(2, '0')} / {String(tour.length).padStart(2, '0')}
+                </span>
+                <span class="display">{s.name[lang]}</span>
+                <span class="num">
+                  {fmt(s.km)} {t.kmFrom}
+                </span>
+              </p>
+              <div class="stop__photo">
+                <img
+                  src={`/photos/${s.id}-1920.webp`}
+                  srcset={`/photos/${s.id}-960.webp 960w, /photos/${s.id}-1920.webp 1920w`}
+                  sizes="100vw"
+                  alt={s.photo[lang]}
+                  width="1920"
+                  height="1280"
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+              </div>
+              <div class="stop__info">
+                <h2 class="display stop__city">{s.name[lang]}</h2>
+                <p class="stop__meta">
+                  <span>{s.country[lang]}</span>
+                  <span class="num">
+                    {fmt(s.km)} {t.kmFrom}
+                  </span>
+                  <span>{t.demo}</span>
+                </p>
+                <p class="stop__line">{s.line[lang]}</p>
+                <a class="btn" href="#get">{t.stopCta}</a>
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <section class="all" id="all" aria-labelledby="all-title">
+      <div class="all__inner">
+        <h2 class="display all__title" id="all-title">{t.index}</h2>
+        <p class="all__text">{t.allText}</p>
+        <ol class="all__list">
+          {
+            stops.map((s) => (
+              <li>
+                <button class="all__item" type="button" data-pick={s.id}>
+                  <span class="display">{s.name[lang]}</span>
+                  <span class="num">
+                    {s.country[lang]}
+                    <span class="all__km">
+                      · {fmt(s.km)} {t.kmFrom}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <section class="match" id="match" aria-labelledby="match-title">
+      <img class="backdrop" src="/photos/padel-court-1920.webp" srcset="/photos/padel-court-960.webp 960w, /photos/padel-court-1920.webp 1920w" sizes="100vw" alt="" width="1920" height="1280" loading="lazy" decoding="async" />
+      <div class="match__inner">
+        <div class="match__head">
+          <h2 class="display match__title" id="match-title">{t.matchTitle}</h2>
+          <p class="match__text">{t.matchText}</p>
+        </div>
+
+        <form class="match__form" data-match>
+          {
+            questions.map((q) => (
+              <fieldset class="match__q">
+                <legend>{q.title[lang]}</legend>
+                <div class="match__options">
+                  {q.options.map((o) => (
+                    <label class="option">
+                      <input type="radio" name={q.key} value={o.value} />
+                      <span>{o.label[lang]}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            ))
+          }
+        </form>
+
+        <div class="match__result" aria-live="polite">
+          <p class="match__hint" data-match-hint>{t.matchEmpty}</p>
+          <div class="match__answer" data-match-answer hidden>
+            <p class="match__label">{t.matchResult}</p>
+            <p class="display match__city" data-match-city></p>
+            <p class="match__why" data-match-why></p>
+            <button class="btn" type="button" data-match-go>{t.matchGo}</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="close" id="get" aria-labelledby="get-title">
+      <img class="backdrop" src="/photos/padel-net-1920.webp" srcset="/photos/padel-net-960.webp 960w, /photos/padel-net-1920.webp 1920w" sizes="100vw" alt="" width="1920" height="1280" loading="lazy" decoding="async" />
+      <div class="close__inner">
+        <h2 class="display close__title" id="get-title">{t.closeTitle}</h2>
+        <p class="close__text">{t.closeText}</p>
+        <div class="close__stores">
+          <a class="btn" href={links.appStore} rel="noopener">{t.storeApple}</a>
+          <a class="btn" href={links.googlePlay} rel="noopener">{t.storeGoogle}</a>
+        </div>
+        <p class="close__more">
+          <a href={links.instagram} rel="noopener">{t.instagram}</a>
+          <a href={links.site} rel="noopener">{t.site}</a>
+        </p>
+      </div>
+      <footer class="foot">
+        <p>© Rally Padel</p>
+        <p>{t.footer}</p>
+      </footer>
+    </section>
+  </main>
+
+  <nav class="rail" aria-label={t.routeLabel}>
+    <ol>
+      {
+        tour.map((s) => (
+          <li>
+            <a href={`#stop-${s.id}`} data-jump={s.id}>
+              <span>{s.name[lang]}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+
+  <a class="index-open" href="#all">{t.index}</a>
+
+  <dialog class="place" data-place aria-labelledby="place-city">
+    <div class="stop__photo">
+      <img data-place-img src={`/photos/${stops[0].id}-960.webp`} alt="" width="1920" height="1280" loading="lazy" decoding="async" />
+    </div>
+    <div class="stop__info">
+      <h2 class="display stop__city" id="place-city" data-place-city tabindex="-1" autofocus></h2>
+      <p class="stop__meta">
+        <span data-place-country></span>
+        <span class="num" data-place-km></span>
+        <span>{t.demo}</span>
+      </p>
+      <p class="stop__line" data-place-line></p>
+      <p class="place__actions">
+        <a class="btn" href="#get">{t.stopCta}</a>
+        <button class="place__back" type="button" data-place-close>{t.placeBack}</button>
+      </p>
+    </div>
+  </dialog>
+
+  <div class="veil" aria-hidden="true"></div>
+
+  <script type="application/json" id="trips-data" set:html={JSON.stringify(clientData)} />
+  <script>
+    import '../scripts/trips';
+  </script>
+</Base>

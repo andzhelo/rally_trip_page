@@ -1,0 +1,760 @@
+/* Padel trips page: night flight. */
+
+/* ---------- The Earth behind everything ---------- */
+#earth {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+#earth.is-ready {
+  opacity: 1;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Top bar ---------- */
+.nav {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem var(--gutter) 2.25rem;
+  background: linear-gradient(rgb(5 7 11 / 0.72), rgb(5 7 11 / 0));
+  pointer-events: none;
+}
+
+.nav a {
+  pointer-events: auto;
+  text-decoration: none;
+}
+
+.nav__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 700;
+  font-size: 1.3rem;
+  letter-spacing: -0.01em;
+  direction: ltr;
+}
+
+.nav__ball {
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 50%;
+  background: var(--lime);
+}
+
+.nav__links {
+  display: flex;
+  gap: clamp(1rem, 3vw, 2.25rem);
+  font-size: var(--step--1);
+  font-weight: 500;
+}
+
+.nav__links a {
+  padding-block: 0.5rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav__links a:hover,
+  .close__more a:hover {
+    text-decoration: underline;
+  }
+}
+
+/* ---------- Opening ---------- */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding: 6rem var(--gutter) 5rem;
+}
+
+.hero__copy {
+  max-width: 40rem;
+}
+
+.hero__title {
+  /* Capped by viewport height so the call to action stays in the first screen. */
+  font-size: min(var(--step-4), 17svh);
+  max-width: 12ch;
+  text-wrap: balance;
+}
+
+.hero__lede {
+  max-width: 36ch;
+  margin-block: 1.5rem 2rem;
+  font-size: var(--step-1);
+  line-height: 1.45;
+  color: var(--dim);
+}
+
+.hero__cue {
+  position: absolute;
+  inset-block-end: 1.75rem;
+  inset-inline-start: var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: var(--step--1);
+  color: var(--dim);
+}
+
+.hero__cue::before {
+  content: '';
+  width: 1px;
+  height: 2.75rem;
+  background: linear-gradient(var(--light), rgb(241 238 231 / 0));
+  transform-origin: top;
+  animation: cue 2.4s var(--ease-out) infinite;
+}
+
+@keyframes cue {
+  from {
+    transform: scaleY(0);
+  }
+  60%,
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (max-aspect-ratio: 1 / 1) {
+  /* Phones: copy on top, the globe below it. */
+  .hero {
+    align-items: flex-start;
+    padding-block-start: 6.5rem;
+  }
+}
+
+/* ---------- The route ---------- */
+.stop {
+  position: relative;
+  height: 180vh;
+}
+
+.stop__view {
+  position: sticky;
+  inset-block-start: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: clip;
+}
+
+.stop__leg {
+  position: absolute;
+  inset-inline: var(--gutter);
+  inset-block-end: 12svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+  font-size: var(--step--1);
+  color: var(--dim);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stop__leg .display {
+  font-size: var(--step-2);
+  color: var(--light);
+}
+
+.stop__count {
+  letter-spacing: 0.08em;
+  color: var(--lime);
+}
+
+@media (min-width: 62rem) and (min-aspect-ratio: 5 / 4) {
+  /* Wide screens: the caption sits in the dark beside the globe, not over it. */
+  .stop__leg {
+    inset-inline: var(--gutter) auto;
+    inset-block-end: 16svh;
+    align-items: flex-start;
+    max-width: 16rem;
+    text-align: start;
+    gap: 0.75rem;
+  }
+
+  .stop__leg .display {
+    font-size: var(--step-3);
+    line-height: 0.95;
+    text-shadow: 0 0 2rem var(--night);
+  }
+}
+
+.stop__photo {
+  position: absolute;
+  inset: 0;
+  background: var(--night);
+}
+
+.stop__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Scrim: keeps the type readable on any photograph. */
+.stop__photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgb(5 7 11 / 0.5), rgb(5 7 11 / 0) 22%),
+    linear-gradient(0deg, rgb(5 7 11 / 0.9), rgb(5 7 11 / 0.35) 45%, rgb(5 7 11 / 0.08) 75%);
+}
+
+.stop__info {
+  position: absolute;
+  inset-inline: var(--gutter);
+  inset-block-end: clamp(4.5rem, 9svh, 7rem);
+  max-width: 60rem;
+}
+
+.stop__city {
+  font-size: var(--step-4);
+}
+
+.stop__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.5rem;
+  margin-block-start: 1rem;
+  font-size: var(--step--1);
+  font-weight: 500;
+}
+
+.stop__meta span:last-child {
+  color: var(--dim);
+}
+
+.stop__line {
+  max-width: 34ch;
+  margin-block: 0.6rem 1.5rem;
+  font-size: var(--step-1);
+  line-height: 1.4;
+}
+
+/* Without scroll motion each stop is one full-screen photograph. */
+.is-static .stop {
+  height: auto;
+}
+
+.is-static .stop__view {
+  position: relative;
+}
+
+.is-static .stop__leg {
+  display: none;
+}
+
+/* ---------- Shared: photographic sections after the route ---------- */
+.match,
+.close {
+  position: relative;
+  isolation: isolate;
+  background: var(--night);
+  overflow: clip;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.32;
+}
+
+.match::after,
+.close::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(var(--night), rgb(5 7 11 / 0.35) 30%, rgb(5 7 11 / 0.7));
+}
+
+/* ---------- Trip matcher ---------- */
+.match__inner {
+  display: grid;
+  gap: 2.5rem clamp(2rem, 6vw, 7rem);
+  padding: var(--section) var(--gutter);
+}
+
+.match__title {
+  font-size: var(--step-3);
+}
+
+.match__text {
+  margin-block-start: 0.75rem;
+  font-size: var(--step-1);
+  color: var(--dim);
+}
+
+.match__form {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.match__q legend {
+  margin-block-end: 0.75rem;
+  font-size: var(--step--1);
+  font-weight: 500;
+  color: var(--dim);
+}
+
+.match__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.75rem;
+}
+
+.option {
+  position: relative;
+  cursor: pointer;
+}
+
+.option input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.option span {
+  display: inline-block;
+  padding-block: 0.35rem;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1.15;
+  color: rgb(241 238 231 / 0.62);
+  border-block-end: 1px solid transparent;
+  transition:
+    color var(--dur-ui) ease,
+    border-color var(--dur-ui) ease;
+}
+
+.option input:checked + span {
+  color: var(--light);
+  border-color: var(--lime);
+}
+
+.option input:focus-visible + span {
+  outline: 2px solid var(--light);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .option:hover span {
+    color: var(--light);
+  }
+}
+
+.match__result {
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid var(--hair);
+}
+
+.match__hint,
+.match__label {
+  font-size: var(--step--1);
+  color: var(--dim);
+}
+
+.match__answer[hidden] {
+  display: none;
+}
+
+.match__city {
+  margin-block: 0.35rem 0.5rem;
+  font-size: var(--step-3);
+}
+
+.match__why {
+  max-width: 34ch;
+  margin-block-end: 1.5rem;
+  font-size: var(--step-1);
+  line-height: 1.4;
+}
+
+@media (min-width: 62rem) {
+  .match__inner {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    grid-template-areas:
+      'head form'
+      'result form';
+    align-items: start;
+    min-height: 100svh;
+    align-content: center;
+  }
+
+  .match__head {
+    grid-area: head;
+  }
+
+  .match__form {
+    grid-area: form;
+    grid-row: 1 / span 2;
+  }
+
+  .match__result {
+    grid-column: 1;
+  }
+}
+
+/* ---------- Close ---------- */
+.close__inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 92svh;
+  padding: var(--section) var(--gutter) 4rem;
+}
+
+.close__title {
+  font-size: var(--step-4);
+  max-width: 10ch;
+}
+
+.close__text {
+  max-width: 32ch;
+  margin-block: 1.5rem 2rem;
+  font-size: var(--step-1);
+  line-height: 1.45;
+}
+
+.close__stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.close__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin-block-start: 2.25rem;
+  font-size: var(--step--1);
+  font-weight: 500;
+}
+
+.close__more a {
+  text-decoration: none;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem 2rem;
+  padding: 1.25rem var(--gutter) 5rem;
+  border-block-start: 1px solid var(--hair);
+  font-size: var(--step--1);
+  color: var(--dim);
+}
+
+/* ---------- Route rail (wide screens) ---------- */
+.rail {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 30;
+  display: none;
+  align-items: center;
+  padding-inline-end: 1.1rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.rail.is-on {
+  opacity: 1;
+}
+
+.rail ol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.rail a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  height: 1.35rem;
+  pointer-events: auto;
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.rail a::after {
+  content: '';
+  width: 0.9rem;
+  height: 1px;
+  background: rgb(241 238 231 / 0.5);
+  transition:
+    width var(--dur-ui) var(--ease-out),
+    background-color var(--dur-ui) ease;
+}
+
+.rail a span {
+  opacity: 0;
+  transform: translateX(6px);
+  transition:
+    opacity var(--dur-ui) ease,
+    transform var(--dur-ui) var(--ease-out);
+  text-shadow: 0 1px 8px rgb(5 7 11 / 0.9);
+}
+
+[dir='rtl'] .rail a span {
+  transform: translateX(-6px);
+}
+
+.rail a[aria-current='true']::after {
+  width: 1.9rem;
+  background: var(--lime);
+}
+
+.rail a[aria-current='true'] span {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rail a:hover span {
+    opacity: 1;
+    transform: none;
+  }
+
+  .rail a:hover::after {
+    width: 1.9rem;
+    background: var(--light);
+  }
+}
+
+@media (min-width: 62rem) {
+  .rail {
+    display: flex;
+  }
+}
+
+/* ---------- All destinations: pick one on the globe ---------- */
+.index-open {
+  position: fixed;
+  inset-block-end: 1.1rem;
+  inset-inline-end: var(--gutter);
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  background: rgb(12 16 23 / 0.82);
+  border: 1px solid var(--hair);
+  border-radius: 2px;
+  font-size: var(--step--1);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    opacity 0.3s ease,
+    visibility 0.3s;
+}
+
+.index-open:active {
+  transform: scale(0.97);
+}
+
+.index-open.is-off {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+}
+
+.hero__all {
+  padding-block: 0.6rem;
+  font-weight: 500;
+  text-underline-offset: 0.3em;
+}
+
+/* The section itself is see-through: the globe behind it is the picture. */
+.all {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding: 6rem var(--gutter) 4rem;
+}
+
+.all__inner {
+  width: min(100%, 44rem);
+  max-width: 48%;
+}
+
+.all__title {
+  font-size: var(--step-3);
+}
+
+.all__text {
+  margin-block: 0.75rem 2rem;
+  font-size: var(--step-1);
+  color: var(--dim);
+}
+
+.all__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(1.25rem, 3vw, 3rem);
+}
+
+.all__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  width: 100%;
+  padding-block: 0.7rem 0.8rem;
+  border-block-end: 1px solid var(--hair);
+  text-align: start;
+  font-size: var(--step--1);
+  color: var(--dim);
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.all__item .display {
+  font-size: clamp(1.35rem, 1rem + 1.5vw, 2.3rem);
+  line-height: 1.1;
+  color: var(--light);
+  text-shadow: 0 0 1.5rem var(--night);
+}
+
+.all__item[aria-current='true'] {
+  border-block-end-color: var(--lime);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .all__item:hover {
+    border-block-end-color: var(--light);
+  }
+
+  .all__item[aria-current='true']:hover {
+    border-block-end-color: var(--lime);
+  }
+}
+
+@media (max-aspect-ratio: 1 / 1) {
+  /* Phones: the globe on top, the list under it. */
+  .all {
+    align-items: flex-end;
+    padding-block: 44svh 2rem;
+  }
+
+  .all__inner {
+    max-width: none;
+  }
+
+  .all__title {
+    font-size: var(--step-2);
+  }
+
+  .all__text {
+    margin-block: 0.35rem 0.75rem;
+    font-size: var(--step-0);
+  }
+
+  .all__item {
+    padding-block: 0.5rem 0.55rem;
+  }
+
+  /* Distance is shown once the place is opened; the short list has to fit one screen. */
+  .all__km {
+    display: none;
+  }
+}
+
+/* One destination, opened from the globe as a full-screen photograph. */
+.place {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--night);
+  color: var(--light);
+  overflow: hidden;
+}
+
+.place [tabindex='-1']:focus {
+  outline: none;
+}
+
+.place::backdrop {
+  background: transparent;
+}
+
+.place__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
+}
+
+.place__back {
+  padding-block: 0.6rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+}
+
+/* Fade used when jumping across the route. */
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--night);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hero__cue::before {
+    animation: none;
+  }
+
+  #earth {
+    transition: none;
+  }
+}

@@ -1,0 +1,33 @@
+---
+import '@fontsource-variable/heebo';
+import '@fontsource-variable/frank-ruhl-libre';
+import '../styles/tokens.css';
+import '../styles/base.css';
+
+interface Props {
+  lang: 'he' | 'en';
+  title: string;
+  description: string;
+  themeColor?: string;
+}
+
+const { lang, title, description, themeColor = '#05070b' } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang} dir={lang === 'he' ? 'rtl' : 'ltr'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content={themeColor} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
